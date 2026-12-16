@@ -3,58 +3,155 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#ff7597" />
+  <meta name="theme-color" content="#ff7597" id="metaTheme" />
   <title>For Sultan's Baby — Dunya na</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
   <style>
-    :root { --bg:#1d0b14; --card:rgba(54,19,35,.82); --line:rgba(255,182,209,.32); --pink:#ff85a8; --pink2:#ffb3c9; --gold:#ffd7a8; --txt:#fff6f9; --mut:#f0c6d6; }
-    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; font-family:'Quicksand',-apple-system,BlinkMacSystemFont,sans-serif; }
-    body { margin:0; min-height:100dvh; font-weight:600; background:radial-gradient(circle at top,#47172e 0%,var(--bg) 78%); color:var(--txt); overflow-x:hidden; padding-bottom:58px; }
-    .floating-stage { position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
-    .float-pic { position:absolute; width:104px; height:134px; object-fit:cover; border-radius:18px; opacity:.28; border:1.5px solid rgba(255,194,217,.45); animation:drift 24s ease-in-out infinite alternate; pointer-events:auto; cursor:pointer; }
+    :root {
+      --bg-top: #47172e;
+      --bg-bot: #1d0b14;
+      --card: rgba(54, 19, 35, 0.82);
+      --line: rgba(255, 182, 209, 0.34);
+      --pink: #ff85a8;
+      --pink2: #ffb3c9;
+      --gold: #ffd7a8;
+      --txt: #fff6f9;
+      --mut: #f0c6d6;
+      --heart-a: #ffabc4;
+      --heart-b: #e63973;
+      --glow: rgba(255, 117, 151, 0.52);
+      --ticker-bg: rgba(34, 11, 22, 0.96);
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-weight: 600;
+      background-color: var(--bg-bot);
+      color: var(--txt);
+      overflow-x: hidden;
+      padding-bottom: 58px;
+      transition: background-color 4s ease, color 3s ease;
+    }
+    /* Smooth living ambient gradient layer */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 12%, var(--bg-top) 0%, transparent 62%),
+        radial-gradient(circle at 82% 85%, var(--bg-top) 0%, transparent 65%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 85%);
+      transition: opacity 2.5s ease;
+    }
+    .ambient-glow {
+      position: fixed;
+      width: 340px;
+      height: 340px;
+      border-radius: 999px;
+      background: var(--pink);
+      filter: blur(110px);
+      opacity: 0.22;
+      top: 14%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 0;
+      pointer-events: none;
+      animation: auraFloat 14s ease-in-out infinite alternate;
+      transition: background-color 4s ease;
+    }
+    @keyframes auraFloat {
+      0% { transform: translate(-55%, -10px) scale(0.95); }
+      100% { transform: translate(-45%, 24px) scale(1.12); }
+    }
+    .floating-stage { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+    .float-pic {
+      position: absolute;
+      width: 104px;
+      height: 134px;
+      object-fit: cover;
+      border-radius: 18px;
+      opacity: 0.3;
+      border: 1.5px solid var(--line);
+      animation: drift 24s ease-in-out infinite alternate;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: border-color 4s ease, box-shadow 4s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
     .float-pic:nth-child(1){top:5%;left:3%}
     .float-pic:nth-child(2){top:15%;right:3%;animation-delay:-4s}
     .float-pic:nth-child(3){top:44%;left:2%;animation-delay:-8s}
     .float-pic:nth-child(4){top:54%;right:2%;animation-delay:-12s}
     .float-pic:nth-child(5){bottom:22%;left:4%;animation-delay:-16s}
     .float-pic:nth-child(6){bottom:10%;right:4%;animation-delay:-20s}
-    @keyframes drift { 0%{transform:translate(0,0) rotate(-4deg)} 50%{transform:translate(12px,-18px) rotate(3deg)} 100%{transform:translate(-10px,14px) rotate(-2deg)} }
-    .petal { position:fixed; top:-28px; z-index:3; pointer-events:none; font-size:1.15rem; animation:fall linear forwards; }
-    .burst-heart { position:fixed; z-index:15; pointer-events:none; font-size:1.35rem; animation:burstUp 1.4s cubic-bezier(.16,.84,.44,1) forwards; }
+    @keyframes drift {
+      0% { transform: translate(0, 0) rotate(-4deg); }
+      50% { transform: translate(12px, -18px) rotate(3deg); }
+      100% { transform: translate(-10px, 14px) rotate(-2deg); }
+    }
+    .petal { position: fixed; top: -28px; z-index: 3; pointer-events: none; font-size: 1.15rem; animation: fall linear forwards; }
+    .burst-heart { position: fixed; z-index: 15; pointer-events: none; font-size: 1.35rem; animation: burstUp 1.4s cubic-bezier(.16,.84,.44,1) forwards; }
     @keyframes fall { 0%{transform:translateY(0) rotate(0deg);opacity:.9} 100%{transform:translateY(105dvh) rotate(240deg);opacity:0} }
     @keyframes burstUp { 0%{transform:translate(0,0) scale(.6);opacity:1} 100%{transform:translate(var(--dx),var(--dy)) scale(1.25) rotate(25deg);opacity:0} }
-    .modal { position:fixed; inset:0; z-index:60; background:rgba(18,5,12,.88); backdrop-filter:blur(10px); display:none; flex-direction:column; align-items:center; justify-content:center; padding:24px; }
-    .modal.open { display:flex; }
-    .modal img { max-width:90vw; max-height:72dvh; border-radius:24px; border:1.5px solid var(--pink2); }
-    .modal-hint { margin-top:14px; font-size:.95rem; font-weight:700; color:var(--pink2); text-align:center; }
-    .app { position:relative; z-index:2; max-width:460px; margin:0 auto; padding:22px 18px 24px; display:flex; flex-direction:column; gap:16px; pointer-events:none; }
-    .app > * { pointer-events:auto; }
-    header { text-align:center; }
-    .eyebrow { font-size:.82rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--pink2); }
-    h1 { margin:4px 0; font-size:2rem; font-weight:700; }
-    .sub { margin:0; color:var(--mut); font-size:.96rem; font-weight:600; }
-    .card { background:var(--card); backdrop-filter:blur(12px); border:1.5px solid var(--line); border-radius:24px; padding:18px; }
-    .banner { display:none; border-color:var(--pink2); background:rgba(92,26,56,.92); }
-    .banner.show { display:block; }
-    .heart-wrap { display:flex; flex-direction:column; align-items:center; text-align:center; }
+    .modal { position: fixed; inset: 0; z-index: 60; background: rgba(18, 5, 12, 0.88); backdrop-filter: blur(10px); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+    .modal.open { display: flex; }
+    .modal img { max-width: 90vw; max-height: 72dvh; border-radius: 24px; border: 1.5px solid var(--pink2); }
+    .modal-hint { margin-top: 14px; font-size: 0.95rem; font-weight: 700; color: var(--pink2); text-align: center; }
+    .app { position: relative; z-index: 2; max-width: 460px; margin: 0 auto; padding: 22px 18px 24px; display: flex; flex-direction: column; gap: 16px; pointer-events: none; }
+    .app > * { pointer-events: auto; }
+    header { text-align: center; }
+    .eyebrow { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--pink2); transition: color 4s ease; }
+    h1 { margin: 4px 0; font-size: 2.05rem; font-weight: 700; }
+    .sub { margin: 0; color: var(--mut); font-size: 0.96rem; font-weight: 600; transition: color 4s ease; }
+    .mood-pill {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--pink2);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--line);
+      transition: color 4s ease, border-color 4s ease, background-color 4s ease;
+    }
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid var(--line);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+      transition: background-color 4s ease, border-color 4s ease, box-shadow 4s ease;
+    }
+    .banner { display: none; border-color: var(--pink2); }
+    .banner.show { display: block; }
+    .heart-wrap { display: flex; flex-direction: column; align-items: center; text-align: center; }
     .heart-btn {
-      width:108px;
-      height:108px;
-      border-radius:999px;
-      border:2px solid var(--pink2);
-      background:radial-gradient(circle at 35% 30%,#ffabc4,#e63973);
-      color:#fff;
-      font-size:2.35rem;
-      cursor:pointer;
-      box-shadow:0 0 24px rgba(255,117,151,.48);
-      animation:livingBeat 1.25s ease-in-out infinite;
+      width: 108px;
+      height: 108px;
+      border-radius: 999px;
+      border: 2px solid var(--pink2);
+      background: radial-gradient(circle at 35% 30%, var(--heart-a), var(--heart-b));
+      color: #fff;
+      font-size: 2.35rem;
+      cursor: pointer;
+      box-shadow: 0 0 26px var(--glow);
+      animation: livingBeat 1.25s ease-in-out infinite;
+      transition: border-color 4s ease, box-shadow 4s ease;
     }
     .heart-btn.hype {
-      animation:hypeBeat .42s ease-in-out infinite;
-      box-shadow:0 0 36px rgba(255,133,168,.85);
+      animation: hypeBeat 0.42s ease-in-out infinite;
+      box-shadow: 0 0 40px var(--glow);
     }
     @keyframes livingBeat {
       0%, 100% { transform: scale(1); }
@@ -67,23 +164,70 @@
       0%, 100% { transform: scale(1.04); }
       50% { transform: scale(1.2); }
     }
-    .status { margin-top:8px; min-height:20px; font-size:.88rem; font-weight:700; color:var(--gold); word-break:break-word; }
-    .count { margin-top:4px; font-size:.82rem; font-weight:600; color:var(--mut); }
-    .moods { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    .mood-btn { background:rgba(255,133,168,.12); border:1.5px solid var(--line); border-radius:16px; padding:12px 10px; color:var(--txt); font-size:.92rem; font-weight:700; cursor:pointer; transition:transform .12s ease; }
-    .mood-btn:active { transform:scale(.96); }
-    .mood-out { margin-top:12px; padding:13px; border-radius:14px; background:rgba(255,133,168,.16); border:1.5px solid var(--line); font-size:.94rem; font-weight:600; line-height:1.52; display:none; }
-    .mood-out.show { display:block; }
-    .btn { width:100%; padding:13px 14px; border-radius:14px; border:1.5px solid var(--pink2); background:rgba(255,133,168,.18); color:var(--pink2); font-weight:700; font-size:.93rem; cursor:pointer; transition:transform .12s ease; }
-    .btn:active { transform:scale(.98); }
-    .btn + .btn { margin-top:10px; }
-    .ticker { position:fixed; left:0; right:0; bottom:0; z-index:20; background:rgba(34,11,22,.96); border-top:1.5px solid var(--line); padding:10px 0; overflow:hidden; white-space:nowrap; pointer-events:none; }
-    .track { display:inline-flex; gap:20px; animation:scroll 38s linear infinite; font-size:.9rem; font-weight:700; color:var(--pink2); }
-    .track span::after { content:" 🌸"; margin-left:14px; }
+    .status { margin-top: 8px; min-height: 20px; font-size: 0.88rem; font-weight: 700; color: var(--gold); word-break: break-word; transition: color 4s ease; }
+    .count { margin-top: 4px; font-size: 0.82rem; font-weight: 600; color: var(--mut); transition: color 4s ease; }
+    .moods { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mood-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 10px;
+      color: var(--txt);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 4s ease, background-color 4s ease;
+    }
+    .mood-btn:active { transform: scale(0.96); }
+    .mood-out {
+      margin-top: 12px;
+      padding: 13px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid var(--line);
+      font-size: 0.94rem;
+      font-weight: 600;
+      line-height: 1.52;
+      display: none;
+      transition: border-color 4s ease, background-color 4s ease;
+    }
+    .mood-out.show { display: block; }
+    .btn {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--pink2);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--pink2);
+      font-weight: 700;
+      font-size: 0.93rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, color 4s ease, border-color 4s ease, background-color 4s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn + .btn { margin-top: 10px; }
+    .ticker {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      background: var(--ticker-bg);
+      border-top: 1.5px solid var(--line);
+      padding: 10px 0;
+      overflow: hidden;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: background-color 4s ease, border-color 4s ease;
+    }
+    .track { display: inline-flex; gap: 20px; animation: scroll 38s linear infinite; font-size: 0.9rem; font-weight: 700; color: var(--pink2); transition: color 4s ease; }
+    .track span::after { content: " 🌸"; margin-left: 14px; }
     @keyframes scroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
   </style>
 </head>
 <body>
+  <div class="ambient-bg" id="ambientBg"></div>
+  <div class="ambient-glow"></div>
   <div class="floating-stage" id="stage"></div>
   <div class="modal" id="modal"><img id="modalImg" src="" alt="Us" /><div class="modal-hint">Tap anywhere to let it float back, my pink princess 🌸</div></div>
 
@@ -92,6 +236,7 @@
       <div class="eyebrow">For Sultan's Baby</div>
       <h1>Dunya na</h1>
       <p class="sub">Always your space, my pink princess.</p>
+      <div class="mood-pill" id="themeBadge">🌸 Pink Princess Glow</div>
     </header>
 
     <section class="card banner" id="banner">
@@ -142,6 +287,122 @@
       "images/us-6.jpg"
     ];
     const NAMES = ["my mama","dunya na","sarauniya na","gimbiya ta","my soulmate","my heart beat","rouhi na","love of my life","my pink princess","ozozahuwami","oniz ami","my love","my ene","the most brilliant baby in the world","my pretty goddess","sultan's baby","my heartbeat","my sweetest blossom","my calm sky","my favorite person","my gentle light","my treasure","my softest place","my queen","my starlight","my precious girl","my comfort","my sunshine","my angel","my darling","my whole world","my rose","my peace","my jewel","my forever love"];
+
+    // Curated Living UI Themes (starts based on time of visit, then morphs smoothly every 18s)
+    const THEMES = [
+      {
+        label: "🌅 Morning Rose Blush",
+        bgTop: "#5c1d3c",
+        bgBot: "#240c19",
+        card: "rgba(68, 22, 46, 0.80)",
+        line: "rgba(255, 194, 218, 0.38)",
+        pink: "#ff8fb1",
+        pink2: "#ffc2d6",
+        gold: "#ffe0b2",
+        mut: "#f5cddc",
+        heartA: "#ffb8ce",
+        heartB: "#eb447c",
+        glow: "rgba(255, 143, 177, 0.56)",
+        tickerBg: "rgba(42, 13, 28, 0.96)"
+      },
+      {
+        label: "🌸 Pink Princess Glow",
+        bgTop: "#47172e",
+        bgBot: "#1d0b14",
+        card: "rgba(54, 19, 35, 0.82)",
+        line: "rgba(255, 182, 209, 0.34)",
+        pink: "#ff85a8",
+        pink2: "#ffb3c9",
+        gold: "#ffd7a8",
+        mut: "#f0c6d6",
+        heartA: "#ffabc4",
+        heartB: "#e63973",
+        glow: "rgba(255, 117, 151, 0.52)",
+        tickerBg: "rgba(34, 11, 22, 0.96)"
+      },
+      {
+        label: "🍑 Sunset Peach Velvet",
+        bgTop: "#592234",
+        bgBot: "#230d16",
+        card: "rgba(66, 25, 39, 0.82)",
+        line: "rgba(255, 204, 188, 0.36)",
+        pink: "#ff968a",
+        pink2: "#ffc7bd",
+        gold: "#ffe4a8",
+        mut: "#f5d0c8",
+        heartA: "#ffbfa8",
+        heartB: "#e84a66",
+        glow: "rgba(255, 150, 138, 0.54)",
+        tickerBg: "rgba(40, 14, 24, 0.96)"
+      },
+      {
+        label: "✨ Midnight Starlight Plum",
+        bgTop: "#361847",
+        bgBot: "#160a21",
+        card: "rgba(43, 20, 58, 0.82)",
+        line: "rgba(229, 184, 255, 0.34)",
+        pink: "#d98cff",
+        pink2: "#eabfff",
+        gold: "#ffe0b5",
+        mut: "#e3c8f5",
+        heartA: "#e6b3ff",
+        heartB: "#b83bd9",
+        glow: "rgba(217, 140, 255, 0.52)",
+        tickerBg: "rgba(25, 11, 36, 0.96)"
+      },
+      {
+        label: "🍓 Sweet Berry Sparkle",
+        bgTop: "#52163b",
+        bgBot: "#1f0918",
+        card: "rgba(62, 18, 46, 0.82)",
+        line: "rgba(255, 173, 222, 0.36)",
+        pink: "#ff70be",
+        pink2: "#ffaddb",
+        gold: "#ffdba8",
+        mut: "#f2c4e0",
+        heartA: "#ffa3d7",
+        heartB: "#db2787",
+        glow: "rgba(255, 112, 190, 0.55)",
+        tickerBg: "rgba(37, 10, 27, 0.96)"
+      }
+    ];
+
+    function getInitialThemeIndex() {
+      const hr = new Date().getHours();
+      if (hr >= 5 && hr < 12) return 0;   // Morning Rose Blush
+      if (hr >= 12 && hr < 17) return 1;  // Pink Princess Glow
+      if (hr >= 17 && hr < 21) return 2;  // Sunset Peach Velvet
+      return 3;                           // Midnight Starlight Plum
+    }
+
+    let themeIdx = getInitialThemeIndex();
+    const themeBadge = document.getElementById("themeBadge");
+    const metaTheme = document.getElementById("metaTheme");
+
+    function applyTheme(idx) {
+      const t = THEMES[idx % THEMES.length];
+      const root = document.documentElement.style;
+      root.setProperty("--bg-top", t.bgTop);
+      root.setProperty("--bg-bot", t.bgBot);
+      root.setProperty("--card", t.card);
+      root.setProperty("--line", t.line);
+      root.setProperty("--pink", t.pink);
+      root.setProperty("--pink2", t.pink2);
+      root.setProperty("--gold", t.gold);
+      root.setProperty("--mut", t.mut);
+      root.setProperty("--heart-a", t.heartA);
+      root.setProperty("--heart-b", t.heartB);
+      root.setProperty("--glow", t.glow);
+      root.setProperty("--ticker-bg", t.tickerBg);
+      if (themeBadge) themeBadge.textContent = t.label;
+      if (metaTheme) metaTheme.setAttribute("content", t.pink);
+    }
+
+    applyTheme(themeIdx);
+    setInterval(() => {
+      themeIdx = (themeIdx + 1) % THEMES.length;
+      applyTheme(themeIdx);
+    }, 18000);
 
     const track = document.getElementById("track");
     [...NAMES,...NAMES].forEach(n => { const s = document.createElement("span"); s.textContent = n; track.appendChild(s); });
@@ -277,6 +538,10 @@
       taps++;
       localStorage.setItem("dunyana_heart_count", String(taps));
       countEl.textContent = `Touched ${taps} ${taps === 1 ? "time" : "times"}`;
+
+      // Smoothly shift the UI palette on heart tap as well
+      themeIdx = (themeIdx + 1) % THEMES.length;
+      applyTheme(themeIdx);
 
       heartBtn.classList.add("hype");
       if (hypeTimer) clearTimeout(hypeTimer);
