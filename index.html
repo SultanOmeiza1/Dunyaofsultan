@@ -136,35 +136,46 @@
 
     let ctx = null, timer = null, playing = false;
     const musicBtn = document.getElementById("musicBtn"), pushStatus = document.getElementById("pushStatus");
-    const notes = [523.25,587.33,659.25,783.99,880,1046.5];
+    const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
     function tone(f) {
       if (!ctx) return;
       const now = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
       o.type = "sine"; o.frequency.setValueAtTime(f, now);
-      g.gain.setValueAtTime(.0001, now); g.gain.exponentialRampToValueAtTime(.04, now+.35); g.gain.exponentialRampToValueAtTime(.0001, now+2.6);
-      o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now+2.7);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.04, now + 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now); o.stop(now + 2.7);
     }
     musicBtn.onclick = () => {
-      if (playing) { playing = false; musicBtn.textContent = "🎵 Play Calm Anime Melody"; clearInterval(timer); return; }
+      if (playing) {
+        playing = false;
+        musicBtn.textContent = "🎵 Play Calm Anime Melody";
+        clearInterval(timer);
+        return;
+      }
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) { pushStatus.textContent = "Audio not supported on this device."; return; }
       if (!ctx) ctx = new AC();
       if (ctx.state === "suspended") ctx.resume();
-      playing = true; musicBtn.textContent = "⏸️ Pause Calm Anime Melody"; tone(659.25);
-      let i = 1; timer = setInterval(() => { tone(notes[(i*2)%notes.length]); i++; }, 2100);
+      playing = true;
+      musicBtn.textContent = "⏸️ Pause Calm Anime Melody";
+      tone(659.25);
+      let i = 1;
+      timer = setInterval(() => { tone(notes[(i * 2) % notes.length]); i++; }, 2100);
     };
 
     const heartBtn = document.getElementById("heartBtn"), heartStatus = document.getElementById("heartStatus"), countEl = document.getElementById("countEl");
-    let taps = Number(localStorage.getItem("dunyana_heart_count")||"0");
-    countEl.textContent = `Touched ${taps} ${taps===1?"time":"times"}`;
+    let taps = Number(localStorage.getItem("dunyana_heart_count") || "0");
+    countEl.textContent = `Touched ${taps} ${taps === 1 ? "time" : "times"}`;
     heartBtn.onclick = async () => {
       taps++; localStorage.setItem("dunyana_heart_count", String(taps));
-      countEl.textContent = `Touched ${taps} ${taps===1?"time":"times"}`;
+      countEl.textContent = `Touched ${taps} ${taps === 1 ? "time" : "times"}`;
       heartBtn.classList.remove("pulse"); void heartBtn.offsetWidth; heartBtn.classList.add("pulse");
-      for (let k=0;k<6;k++) setTimeout(()=>dropEmoji(k%2?"🌸":"💗"), k*110);
-      if (navigator.vibrate) navigator.vibrate([60,40,90]);
+      for (let k = 0; k < 6; k++) setTimeout(() => dropEmoji(k % 2 ? "🌸" : "💗"), k * 110);
+      if (navigator.vibrate) navigator.vibrate([60, 40, 90]);
       heartStatus.textContent = "Sultan felt that right away, my pink princess.";
-      try { await fetch(`${WORKER_URL}/api/event`, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({type:"touch_heart",totalTaps:taps}) }); } catch(_){}
+      try { await fetch(`${WORKER_URL}/api/event`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "touch_heart", totalTaps: taps }) }); } catch (_) {}
     };
 
     const MOODS = {
@@ -193,33 +204,33 @@
         "Pause for ten seconds with me, my love. Let the rush fade just a little—I'm right here with you."
       ]
     };
-    const idxMap = {missing:0,tired:0,happy:0,overwhelmed:0}, moodOut = document.getElementById("moodOut");
+    const idxMap = { missing: 0, tired: 0, happy: 0, overwhelmed: 0 }, moodOut = document.getElementById("moodOut");
     document.querySelectorAll(".mood-btn").forEach(b => {
       b.onclick = async () => {
         const m = b.dataset.m, list = MOODS[m];
-        moodOut.textContent = list[idxMap[m]%list.length]; idxMap[m]++; moodOut.classList.add("show");
-        try { await fetch(`${WORKER_URL}/api/event`, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({type:"mood_checkin",mood:m}) }); } catch(_){}
+        moodOut.textContent = list[idxMap[m] % list.length]; idxMap[m]++; moodOut.classList.add("show");
+        try { await fetch(`${WORKER_URL}/api/event`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "mood_checkin", mood: m }) }); } catch (_) {}
       };
     });
 
     function b64ToArr(s) {
-      const pad = "=".repeat((4-(s.length%4))%4);
-      const raw = atob((s+pad).replace(/-/g,"+").replace(/_/g,"/"));
-      return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));
+      const pad = "=".repeat((4 - (s.length % 4)) % 4);
+      const raw = atob((s + pad).replace(/-/g, "+").replace(/_/g, "/"));
+      return Uint8Array.from([...raw].map(c => c.charCodeAt(0)));
     }
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(e => { pushStatus.textContent = "SW: "+e.message; });
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(e => { pushStatus.textContent = "SW: " + e.message; });
 
     document.getElementById("pushBtn").onclick = async () => {
       if (!("Notification" in window) || !("serviceWorker" in navigator)) { pushStatus.textContent = "Push not supported here."; return; }
       if (!VAPID_PUBLIC_KEY || VAPID_PUBLIC_KEY === "PASTE_YOUR_PUBLIC_KEY_HERE") { pushStatus.textContent = "Paste your VAPID Public Key in index.html first."; return; }
       try {
         const perm = await Notification.requestPermission();
-        if (perm !== "granted") { pushStatus.textContent = "Permission: "+perm; return; }
+        if (perm !== "granted") { pushStatus.textContent = "Permission: " + perm; return; }
         const reg = await navigator.serviceWorker.ready;
-        const sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:b64ToArr(VAPID_PUBLIC_KEY) });
-        const r = await fetch(`${WORKER_URL}/api/subscribe`, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(sub) });
-        pushStatus.textContent = r.ok ? "✅ Sweet Notifications enabled for my pink princess!" : "Server status: "+r.status;
-      } catch (e) { pushStatus.textContent = "Error: "+(e.message||e); }
+        const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToArr(VAPID_PUBLIC_KEY) });
+        const r = await fetch(`${WORKER_URL}/api/subscribe`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sub) });
+        pushStatus.textContent = r.ok ? "✅ Sweet Notifications enabled for my pink princess!" : "Server status: " + r.status;
+      } catch (e) { pushStatus.textContent = "Error: " + (e.message || e); }
     };
   </script>
 </body>
