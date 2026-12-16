@@ -131,7 +131,7 @@
   <div class="ticker"><div class="track" id="track"></div></div>
 
   <script>
-    const VAPID_PUBLIC_KEY = "BAZXe1r5zAzuqpOHwBsJ8DDRGtPHRtNRdMw5aILCSDJzrDjP4id0e8udBz1iMrgIomgSh9AQV6Gq4v9AdW4mHl8";
+    const VAPID_PUBLIC_KEY = "BJd_ScnDcMCDSvVzQin9VTaFmJCorFtDEmKtRkJAfOorXXxTxnVp0IcB8uQCx6a1_qKM_2Paiiuufd-VSg-LOXk";
     const WORKER_URL = "https://dunya-na-worker.muhammedaauwal09.workers.dev";
     const PHOTOS = [
       "images/us-1.jpg",
@@ -202,8 +202,7 @@
     });
     modal.onclick = () => modal.classList.remove("open");
 
-    // Hyped Manga Synth Beat with Hype Tempo Boost
-    let ctx = null, timer = null, playing = false, step = 0, currentTempo = 230, boostTimeout = null;
+    let ctx = null, timer = null, playing = false, step = 0, boostTimeout = null;
     const musicBtn = document.getElementById("musicBtn"), pushStatus = document.getElementById("pushStatus");
     const ARP_NOTES = [523.25, 659.25, 783.99, 1046.5, 987.77, 783.99, 880.0, 1046.5];
     const BASS_NOTES = [130.81, 130.81, 164.81, 174.61, 196.0, 196.0, 174.61, 146.83];
@@ -240,7 +239,6 @@
 
     function setBeatLoop(ms, boosted) {
       if (timer) clearInterval(timer);
-      currentTempo = ms;
       timer = setInterval(() => playMangaStep(step++, boosted), ms);
     }
 
@@ -280,7 +278,6 @@
       localStorage.setItem("dunyana_heart_count", String(taps));
       countEl.textContent = `Touched ${taps} ${taps === 1 ? "time" : "times"}`;
 
-      // Hype Burst Mode: fast living heartbeat + radial heart/petal burst + temporary tempo boost
       heartBtn.classList.add("hype");
       if (hypeTimer) clearTimeout(hypeTimer);
       hypeTimer = setTimeout(() => heartBtn.classList.remove("hype"), 2500);
@@ -337,11 +334,12 @@
 
     document.getElementById("pushBtn").onclick = async () => {
       if (!("Notification" in window) || !("serviceWorker" in navigator)) { pushStatus.textContent = "Push not supported here."; return; }
-      if (!VAPID_PUBLIC_KEY || VAPID_PUBLIC_KEY === "PASTE_YOUR_PUBLIC_KEY_HERE") { pushStatus.textContent = "Paste your VAPID Public Key in index.html first."; return; }
       try {
         const perm = await Notification.requestPermission();
         if (perm !== "granted") { pushStatus.textContent = "Permission: " + perm; return; }
         const reg = await navigator.serviceWorker.ready;
+        const oldSub = await reg.pushManager.getSubscription();
+        if (oldSub) await oldSub.unsubscribe();
         const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToArr(VAPID_PUBLIC_KEY) });
         const r = await fetch(`${WORKER_URL}/api/subscribe`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sub) });
         pushStatus.textContent = r.ok ? "✅ Sweet Notifications enabled for my pink princess!" : "Server status: " + r.status;
