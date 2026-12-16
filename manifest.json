@@ -1,20 +1,18 @@
 {
-  "name": "Dunya na",
-  "short_name": "Dunya na",
+  "name": "For Sultan's Baby",
+  "short_name": "For Sultan's Baby",
+  "description": "A cozy space for Dunya na, my pink princess.",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#1e0d14",
-  "theme_color": "#2b121c",
+  "background_color": "#240e19",
+  "theme_color": "#ff7597",
   "icons": [
     {
       "src": "images/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "images/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
