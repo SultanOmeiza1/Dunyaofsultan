@@ -9,8 +9,8 @@
   <style>
     :root {
       --bg-dark: #1e0d14;
-      --bg-card: rgba(46, 19, 31, 0.72);
-      --border-soft: rgba(255, 196, 214, 0.22);
+      --bg-card: rgba(46, 19, 31, 0.76);
+      --border-soft: rgba(255, 196, 214, 0.24);
       --rose: #ff7597;
       --rose-glow: rgba(255, 117, 151, 0.45);
       --gold: #ffd39b;
@@ -33,32 +33,37 @@
       position: relative;
     }
 
-    /* Floating Background Pictures Layer */
     .floating-stage {
       position: fixed;
       inset: 0;
-      z-index: 0;
+      z-index: 1;
       pointer-events: none;
       overflow: hidden;
     }
 
     .float-pic {
       position: absolute;
-      width: 118px;
-      height: 148px;
+      width: 112px;
+      height: 142px;
       object-fit: cover;
       border-radius: 18px;
-      opacity: 0.16;
-      filter: blur(0.4px) saturate(0.95);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-      border: 1px solid rgba(255, 225, 235, 0.22);
+      opacity: 0.28;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 225, 235, 0.35);
       animation: drift 22s ease-in-out infinite alternate;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: opacity 0.25s ease, transform 0.25s ease;
     }
 
-    .float-pic:nth-child(1) { top: 8%; left: 6%; animation-duration: 24s; }
-    .float-pic:nth-child(2) { top: 22%; right: 6%; animation-duration: 28s; animation-delay: -5s; }
-    .float-pic:nth-child(3) { bottom: 26%; left: 8%; animation-duration: 26s; animation-delay: -10s; }
-    .float-pic:nth-child(4) { bottom: 9%; right: 8%; animation-duration: 23s; animation-delay: -14s; }
+    .float-pic:active {
+      opacity: 0.65;
+    }
+
+    .float-pic:nth-child(1) { top: 6%; left: 4%; animation-duration: 24s; }
+    .float-pic:nth-child(2) { top: 18%; right: 4%; animation-duration: 28s; animation-delay: -5s; }
+    .float-pic:nth-child(3) { bottom: 22%; left: 5%; animation-duration: 26s; animation-delay: -10s; }
+    .float-pic:nth-child(4) { bottom: 7%; right: 5%; animation-duration: 23s; animation-delay: -14s; }
 
     @keyframes drift {
       0% { transform: translate(0px, 0px) rotate(-4deg); }
@@ -66,16 +71,63 @@
       100% { transform: translate(-10px, 14px) rotate(-2deg); }
     }
 
-    /* Foreground Content */
+    .photo-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 5, 10, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .photo-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .photo-modal img {
+      max-width: 90vw;
+      max-height: 72dvh;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 211, 155, 0.45);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      transform: scale(0.86);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .photo-modal.open img {
+      transform: scale(1);
+    }
+
+    .photo-modal-hint {
+      margin-top: 14px;
+      font-size: 0.88rem;
+      color: var(--gold);
+      text-align: center;
+    }
+
     .app {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       max-width: 460px;
       margin: 0 auto;
       padding: 24px 18px 48px;
       display: flex;
       flex-direction: column;
       gap: 18px;
+      pointer-events: none;
+    }
+
+    .app > * {
+      pointer-events: auto;
     }
 
     header {
@@ -113,6 +165,41 @@
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
     }
 
+    .note-banner {
+      display: none;
+      border: 1px solid rgba(255, 211, 155, 0.5);
+      background: linear-gradient(145deg, rgba(78, 26, 48, 0.9), rgba(46, 19, 31, 0.88));
+    }
+
+    .note-banner.visible {
+      display: block;
+    }
+
+    .note-banner-tag {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .note-banner-text {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      line-height: 1.55;
+      color: var(--text-main);
+    }
+
+    .dismiss-note {
+      background: none;
+      border: 1px solid rgba(255, 211, 155, 0.35);
+      color: var(--gold);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
     .card-title {
       font-size: 1.05rem;
       font-weight: 600;
@@ -126,7 +213,6 @@
       line-height: 1.45;
     }
 
-    /* Touch Sultan's Heart Button */
     .heart-wrap {
       display: flex;
       flex-direction: column;
@@ -185,7 +271,6 @@
       color: var(--text-muted);
     }
 
-    /* Mood Check-In */
     .mood-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -242,8 +327,12 @@
   </style>
 </head>
 <body>
-  <!-- Drifting Background Pictures -->
-  <div class="floating-stage" id="floatingStage" aria-hidden="true"></div>
+  <div class="floating-stage" id="floatingStage"></div>
+
+  <div class="photo-modal" id="photoModal">
+    <img id="modalImg" src="" alt="Us" />
+    <div class="photo-modal-hint">Tap anywhere to let it float back, Dunya na ✨</div>
+  </div>
 
   <main class="app">
     <header>
@@ -252,7 +341,12 @@
       <p class="subtitle">Always your space, my heartbeat.</p>
     </header>
 
-    <!-- Touch Sultan's Heart -->
+    <section class="card note-banner" id="noteBanner">
+      <div class="note-banner-tag">A little note for Sultan's Baby</div>
+      <p class="note-banner-text" id="noteBannerText"></p>
+      <button class="dismiss-note" id="dismissNoteBtn">Keep in my heart ❤️</button>
+    </section>
+
     <section class="card heart-wrap">
       <button class="heart-btn" id="touchHeartBtn" aria-label="Touch Sultan's Heart">❤️</button>
       <div class="heart-label">Touch Sultan's Heart</div>
@@ -260,7 +354,6 @@
       <div class="pulse-count" id="pulseCount">Touched 0 times</div>
     </section>
 
-    <!-- Mood Check-In -->
     <section class="card">
       <h2 class="card-title">How is my heartbeat feeling?</h2>
       <p class="card-copy">Pick whatever matches right now, Dunya na—no long explanation needed.</p>
@@ -273,7 +366,6 @@
       <div class="mood-response" id="moodResponse"></div>
     </section>
 
-    <!-- Push Notification Setup -->
     <section class="card">
       <h2 class="card-title">Little Surprises on Your Phone</h2>
       <p class="card-copy">Turn this on once so Sultan's Baby can get sweet notes even when the page is closed.</p>
@@ -283,7 +375,12 @@
   </main>
 
   <script>
-    // Your couple photos inside ./images/
+    // =========================================================
+    // ONLY EDIT THIS ONE LINE BELOW (BDOrMwrU5EseaLUQ9KO2RUx4eF8hb6BN87e0PHFokWz0neSa-1HQAKYE4_cQfrHn9IQatvq15TDlAvyA-OUzZWA):
+    const VAPID_PUBLIC_KEY = "PASTE_YOUR_PUBLIC_KEY_HERE";
+    // =========================================================
+
+    const WORKER_URL = "https://dunya-na-worker.muhammedaauwal09.workers.dev";
     const FLOATING_PHOTOS = [
       "images/us-1.jpg",
       "images/us-2.jpg",
@@ -291,21 +388,41 @@
       "images/us-4.jpg"
     ];
 
-    // Connected to your live Cloudflare Worker
-    const WORKER_URL = "https://dunya-na-worker.muhammedaauwal09.workers.dev";
-    const VAPID_PUBLIC_KEY = "YOUR_VAPID_PUBLIC_KEY";
+    const params = new URLSearchParams(window.location.search);
+    const incomingNote = params.get("note");
+    if (incomingNote) {
+      const noteBanner = document.getElementById("noteBanner");
+      document.getElementById("noteBannerText").textContent = incomingNote;
+      noteBanner.classList.add("visible");
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+
+    document.getElementById("dismissNoteBtn").addEventListener("click", () => {
+      document.getElementById("noteBanner").classList.remove("visible");
+    });
 
     const floatingStage = document.getElementById("floatingStage");
+    const photoModal = document.getElementById("photoModal");
+    const modalImg = document.getElementById("modalImg");
+
     FLOATING_PHOTOS.forEach((src) => {
       const img = document.createElement("img");
       img.src = src;
-      img.alt = "";
+      img.alt = "Our memory";
       img.className = "float-pic";
       img.onerror = () => img.remove();
+      img.addEventListener("click", (e) => {
+        e.stopPropagation();
+        modalImg.src = src;
+        photoModal.classList.add("open");
+      });
       floatingStage.appendChild(img);
     });
 
-    // Touch Sultan's Heart logic
+    photoModal.addEventListener("click", () => {
+      photoModal.classList.remove("open");
+    });
+
     const touchHeartBtn = document.getElementById("touchHeartBtn");
     const heartStatus = document.getElementById("heartStatus");
     const pulseCountEl = document.getElementById("pulseCount");
@@ -334,7 +451,6 @@
       } catch (_) {}
     });
 
-    // Mood Check-In logic
     const MOOD_NOTES = {
       missing: "Come here, Dunya na. Even when distance or busy hours get in the way, you're right here with me, my heartbeat.",
       tired: "Rest your eyes for a bit, Sultan's Baby. You don't have to carry everything at once tonight—I'm right here.",
@@ -359,7 +475,6 @@
       });
     });
 
-    // Service Worker & Web Push registration
     const enablePushBtn = document.getElementById("enablePushBtn");
     const pushStatus = document.getElementById("pushStatus");
 
