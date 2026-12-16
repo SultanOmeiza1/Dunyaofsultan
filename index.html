@@ -35,10 +35,9 @@
       color: var(--text-main);
       overflow-x: hidden;
       position: relative;
-      padding-bottom: 54px;
+      padding-bottom: 56px;
     }
 
-    /* Floating Background Pictures + Pink Petals & Hearts */
     .floating-stage {
       position: fixed;
       inset: 0;
@@ -59,11 +58,6 @@
       animation: drift 22s ease-in-out infinite alternate;
       pointer-events: auto;
       cursor: pointer;
-      transition: opacity 0.25s ease, transform 0.25s ease;
-    }
-
-    .float-pic:active {
-      opacity: 0.7;
     }
 
     .float-pic:nth-child(1) { top: 6%; left: 4%; animation-duration: 24s; }
@@ -79,26 +73,19 @@
 
     .petal-float {
       position: fixed;
-      top: -24px;
+      top: -28px;
       z-index: 1;
       pointer-events: none;
-      font-size: 1rem;
-      opacity: 0.75;
+      font-size: 1.05rem;
+      opacity: 0.8;
       animation: fallPetal linear forwards;
     }
 
     @keyframes fallPetal {
-      0% {
-        transform: translate3d(0, -10px, 0) rotate(0deg);
-        opacity: 0.8;
-      }
-      100% {
-        transform: translate3d(26px, 105dvh, 0) rotate(260deg);
-        opacity: 0;
-      }
+      0% { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 0.85; }
+      100% { transform: translate3d(24px, 105dvh, 0) rotate(240deg); opacity: 0; }
     }
 
-    /* Fullscreen Photo Lightbox Overlay */
     .photo-modal {
       position: fixed;
       inset: 0;
@@ -113,7 +100,7 @@
       padding: 24px;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.28s ease;
+      transition: opacity 0.25s ease;
     }
 
     .photo-modal.open {
@@ -126,13 +113,6 @@
       max-height: 72dvh;
       border-radius: 24px;
       border: 1.5px solid rgba(255, 179, 201, 0.55);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
-      transform: scale(0.86);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .photo-modal.open img {
-      transform: scale(1);
     }
 
     .photo-modal-hint {
@@ -215,7 +195,6 @@
       margin: 0 0 12px;
       font-size: 1rem;
       line-height: 1.55;
-      color: var(--text-main);
     }
 
     .dismiss-note {
@@ -260,8 +239,8 @@
       display: grid;
       place-items: center;
       cursor: pointer;
-      box-shadow: 0 0 0 0 var(--rose-glow), 0 12px 28px rgba(230, 57, 115, 0.45);
-      transition: transform 0.16s ease, box-shadow 0.25s ease;
+      box-shadow: 0 12px 28px rgba(230, 57, 115, 0.45);
+      transition: transform 0.16s ease;
     }
 
     .heart-btn:active {
@@ -273,10 +252,10 @@
     }
 
     @keyframes heartbeat {
-      0% { transform: scale(1); box-shadow: 0 0 0 0 var(--rose-glow); }
-      30% { transform: scale(1.13); box-shadow: 0 0 0 18px rgba(255, 133, 168, 0); }
+      0% { transform: scale(1); }
+      30% { transform: scale(1.13); }
       60% { transform: scale(0.97); }
-      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 133, 168, 0); }
+      100% { transform: scale(1); }
     }
 
     .heart-label {
@@ -319,7 +298,6 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
-      transition: background 0.2s ease, transform 0.15s ease;
     }
 
     .mood-btn:active {
@@ -358,16 +336,13 @@
       margin-top: 10px;
     }
 
-    /* Continuous Bottom Nickname Marquee */
     .nickname-bar {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
       z-index: 20;
-      background: rgba(34, 11, 22, 0.92);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(34, 11, 22, 0.94);
       border-top: 1px solid rgba(255, 179, 201, 0.28);
       padding: 10px 0;
       overflow: hidden;
@@ -449,21 +424,9 @@
   </div>
 
   <script>
-    // =========================================================
-    // PASTE YOUR REAL VAPID PUBLIC KEY BELOW:
     const VAPID_PUBLIC_KEY = "PASTE_YOUR_PUBLIC_KEY_HERE";
-    // =========================================================
-
     const WORKER_URL = "https://dunya-na-worker.muhammedaauwal09.workers.dev";
-    const FLOATING_PHOTOS = [
-      "images/us-1.jpg",
-      "images/us-2.jpg",
-      "images/us-3.jpg",
-      "images/us-4.jpg"
-"images/us-5.jpg"
-"images/us-6.jpg"
-
-    ];
+    const FLOATING_PHOTOS = ["images/us-1.jpg", "images/us-2.jpg", "images/us-3.jpg", "images/us-4.jpg"];
 
     const NICKNAMES = [
       "my mama", "dunya na", "sarauniya na", "gimbiya ta", "my soulmate",
@@ -475,36 +438,34 @@
       "my whole world", "my rose", "my peace", "my jewel", "my forever love"
     ];
 
-    // Populate continuous bottom marquee (duplicated for seamless loop)
     const nicknameTrack = document.getElementById("nicknameTrack");
-    const marqueeList = [...NICKNAMES, ...NICKNAMES];
-    marqueeList.forEach((name) => {
-      const span = document.createElement("span");
-      span.textContent = name;
-      nicknameTrack.appendChild(span);
-    });
+    if (nicknameTrack) {
+      [...NICKNAMES, ...NICKNAMES].forEach((name) => {
+        const span = document.createElement("span");
+        span.textContent = name;
+        nicknameTrack.appendChild(span);
+      });
+    }
 
-    // Gentle floating pink blossoms & hearts
     const PETAL_EMOJIS = ["🌸", "🌷", "💗", "✨"];
     function spawnPetal(customEmoji) {
       const el = document.createElement("div");
       el.className = "petal-float";
       el.textContent = customEmoji || PETAL_EMOJIS[Math.floor(Math.random() * PETAL_EMOJIS.length)];
-      el.style.left = `${Math.random() * 94}%`;
+      el.style.left = `${Math.random() * 92}%`;
       const dur = 7 + Math.random() * 6;
       el.style.animationDuration = `${dur}s`;
       document.body.appendChild(el);
       setTimeout(() => el.remove(), dur * 1000 + 200);
     }
+    spawnPetal("🌸");
     setInterval(() => spawnPetal(), 2200);
 
-    // Show sweet note when she taps a lock-screen notification
     const params = new URLSearchParams(window.location.search);
     const incomingNote = params.get("note");
     if (incomingNote) {
-      const noteBanner = document.getElementById("noteBanner");
       document.getElementById("noteBannerText").textContent = incomingNote;
-      noteBanner.classList.add("visible");
+      document.getElementById("noteBanner").classList.add("visible");
       window.history.replaceState({}, "", window.location.pathname);
     }
 
@@ -512,7 +473,6 @@
       document.getElementById("noteBanner").classList.remove("visible");
     });
 
-    // Floating photos + tap-to-enlarge / tap-to-return
     const floatingStage = document.getElementById("floatingStage");
     const photoModal = document.getElementById("photoModal");
     const modalImg = document.getElementById("modalImg");
@@ -531,17 +491,13 @@
       floatingStage.appendChild(img);
     });
 
-    photoModal.addEventListener("click", () => {
-      photoModal.classList.remove("open");
-    });
+    photoModal.addEventListener("click", () => photoModal.classList.remove("open"));
 
-    // Soft anime-style ambient melody generator (zero external audio file required)
     let audioCtx = null;
     let musicTimer = null;
     let musicPlaying = false;
     const toggleMusicBtn = document.getElementById("toggleMusicBtn");
-
-    // Gentle pentatonic notes (C5, D5, E5, G5, A5, C6)
+    const pushStatus = document.getElementById("pushStatus");
     const ANIME_NOTES = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
 
     function playSoftNote(freq) {
@@ -551,201 +507,8 @@
       const gain = audioCtx.createGain();
       osc.type = "sine";
       osc.frequency.setValueAtTime(freq, now);
-
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.035, now + 0.35);
+      gain.gain.exponentialRampToValueAtTime(0.04, now + 0.35);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
-
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 2.7);
-    }
-
-    function startCalmMusic() {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) {
-        pushStatus.textContent = "Calm audio isn't supported in this browser.";
-        return;
-      }
-      if (!audioCtx) audioCtx = new AudioContextClass();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-
-      musicPlaying = true;
-      toggleMusicBtn.textContent = "⏸️ Pause Calm Anime Melody";
-      playSoftNote(659.25);
-
-      let step = 1;
-      musicTimer = setInterval(() => {
-        const idx = (step * 2) % ANIME_NOTES.length;
-        playSoftNote(ANIME_NOTES[idx]);
-        step += 1;
-      }, 2100);
-    }
-
-    function stopCalmMusic() {
-      musicPlaying = false;
-      toggleMusicBtn.textContent = "🎵 Play Calm Anime Melody";
-      if (musicTimer) {
-        clearInterval(musicTimer);
-        musicTimer = null;
-      }
-    }
-
-    toggleMusicBtn.addEventListener("click", () => {
-      if (musicPlaying) stopCalmMusic();
-      else startCalmMusic();
-    });
-
-    // Touch Sultan's Heart logic + floating pink hearts
-    const touchHeartBtn = document.getElementById("touchHeartBtn");
-    const heartStatus = document.getElementById("heartStatus");
-    const pulseCountEl = document.getElementById("pulseCount");
-
-    let count = Number(localStorage.getItem("dunyana_heart_count") || "0");
-    pulseCountEl.textContent = `Touched ${count} ${count === 1 ? "time" : "times"}`;
-
-    touchHeartBtn.addEventListener("click", async () => {
-      count += 1;
-      localStorage.setItem("dunyana_heart_count", String(count));
-      pulseCountEl.textContent = `Touched ${count} ${count === 1 ? "time" : "times"}`;
-
-      touchHeartBtn.classList.remove("pulsing");
-      void touchHeartBtn.offsetWidth;
-      touchHeartBtn.classList.add("pulsing");
-
-      for (let i = 0; i < 6; i++) {
-        setTimeout(() => spawnPetal(i % 2 === 0 ? "💗" : "🌸"), i * 110);
-      }
-
-      if (navigator.vibrate) navigator.vibrate([60, 40, 90]);
-      heartStatus.textContent = "Sultan felt that right away, my pink princess.";
-
-      try {
-        const res = await fetch(`${WORKER_URL}/api/event`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ type: "touch_heart", totalTaps: count })
-        });
-        if (!res.ok) {
-          heartStatus.textContent = `Felt on your screen (Worker status ${res.status}).`;
-        }
-      } catch (_) {
-        heartStatus.textContent = "Felt on your screen, my heartbeat.";
-      }
-    });
-
-    // Mood Check-In logic (4 rotating responses per feeling)
-    const MOOD_OPTIONS = {
-      missing: [
-        "Come close, my pink princess. Even when distance or busy hours get in the way, you're right here with me, my heartbeat.",
-        "I feel you too, Dunya na. Think of this little pink space like a quiet corner where I'm right beside you.",
-        "Missing my pretty goddess is always gentle and warm—you're never far from my mind, Sultan's Baby.",
-        "Sending a soft hug across the miles to my pink princess. Breathe in—I'm right here with you."
-      ],
-      tired: [
-        "Rest your eyes for a bit, Sultan's Baby. You don't have to carry everything at once tonight—I'm right here.",
-        "Slow down gently, my pink princess. Even tired, you're still my pretty goddess and my heartbeat.",
-        "Let the day soften around you, Dunya na. Take things light and let yourself rest.",
-        "You've done enough for right now, my love. Lean back and take a slow, calm breath."
-      ],
-      happy: [
-        "Seeing my heartbeat happy is my favorite thing in the world. Keep that smile right where it is, Dunya na.",
-        "Your happiness makes the whole screen feel brighter, my pink princess. Hold onto this good moment.",
-        "My pretty goddess smiling is the best view ever. Stay soft and joyful, Sultan's Baby.",
-        "I'm smiling right along with you, my love. Keep shining just like this."
-      ],
-      overwhelmed: [
-        "Breathe slow, Sultan's Baby. Take it one small step at a time—you don't have to figure it all out in one second.",
-        "You don't have to hold it all alone, Dunya na. One quiet breath, one small thing at a time, my heartbeat.",
-        "Even when your mind feels loud, my pink princess, you're safe and cared for right here.",
-        "Pause for ten seconds with me, my love. Let the rush fade just a little—I'm right here with you."
-      ]
-    };
-
-    const moodIndex = { missing: 0, tired: 0, happy: 0, overwhelmed: 0 };
-    const moodResponse = document.getElementById("moodResponse");
-
-    document.querySelectorAll(".mood-btn").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const mood = btn.dataset.mood;
-        const choices = MOOD_OPTIONS[mood];
-        const msg = choices[moodIndex[mood] % choices.length];
-        moodIndex[mood] += 1;
-
-        moodResponse.textContent = msg;
-        moodResponse.classList.add("visible");
-
-        try {
-          await fetch(`${WORKER_URL}/api/event`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ type: "mood_checkin", mood })
-          });
-        } catch (_) {}
-      });
-    });
-
-    // Service Worker & Web Push registration with clear Android status feedback
-    const enablePushBtn = document.getElementById("enablePushBtn");
-    const pushStatus = document.getElementById("pushStatus");
-
-    function urlBase64ToUint8Array(base64String) {
-      const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-      const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-      const rawData = atob(base64);
-      return Uint8Array.from([...rawData].map((char) => char.charCodeAt(0)));
-    }
-
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js").catch((err) => {
-        pushStatus.textContent = `Service worker note: ${err.message}`;
-      });
-    }
-
-    enablePushBtn.addEventListener("click", async () => {
-      pushStatus.textContent = "Checking notification permission...";
-
-      if (!("Notification" in window) || !("serviceWorker" in navigator)) {
-        pushStatus.textContent = "Notifications aren't supported in this browser.";
-        return;
-      }
-
-      if (!VAPID_PUBLIC_KEY || VAPID_PUBLIC_KEY === "PASTE_YOUR_PUBLIC_KEY_HERE") {
-        pushStatus.textContent = "Almost ready: paste your real VAPID Public Key into index.html first.";
-        return;
-      }
-
-      try {
-        const permission = await Notification.requestPermission();
-        if (permission !== "granted") {
-          pushStatus.textContent = `Permission is "${permission}". Allow notifications in Chrome site settings to enable.`;
-          return;
-        }
-
-        pushStatus.textContent = "Registering push subscription...";
-        const reg = await navigator.serviceWorker.ready;
-        const sub = await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-        });
-
-        const resp = await fetch(`${WORKER_URL}/api/subscribe`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(sub)
-        });
-
-        if (!resp.ok) {
-          pushStatus.textContent = `Subscribed on phone, but saving to server returned ${resp.status}.`;
-          return;
-        }
-
-        pushStatus.textContent = "✅ Sweet Notifications enabled for my pink princess!";
-      } catch (err) {
-        pushStatus.textContent = `Couldn't enable push: ${err.message || err}`;
-      }
-    });
-  </script>
-</body>
-</html>
+      gain
